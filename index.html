@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant AI</title>
+<style>
+  body{font-family:Arial,sans-serif;max-width:600px;margin:20px auto;padding:0 12px}
+  input{width:70%;padding:10px}
+  button{padding:10px 14px;cursor:pointer}
+  .card{border:1px solid #ccc;border-radius:8px;padding:10px;margin-top:10px}
+</style>
+</head>
+<body>
+  <h1>🍽️ Restaurant AI</h1>
+  <p>Ask me about the best restaurants!</p>
+
+  <input id="q" placeholder="Best burger places in Dubai">
+  <button onclick="ask()">Ask</button>
+
+  <p id="reply"></p>
+  <div id="results"></div>
+
+  <h2>❤️ My Favorites</h2>
+  <div id="favs"></div>
+
+<script>
+let favs = JSON.parse(localStorage.getItem("favs") || "[]");
+
+async function ask() {
+  const q = document.getElementById("q").value;
+  document.getElementById("reply").textContent = "Thinking...";
+  document.getElementById("results").innerHTML = "";
+
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({question: q})
+  });
+  const data = await res.json();
+
+  document.getElementById("reply").textContent = data.reply;
+  data.restaurants.forEach(r => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = "<b>" + r.name + "</b><br>" + r.description + "<br>";
+    const b = document.createElement("button");
+    b.textContent = "♡ Save";
+    b.onclick = () => { favs.push(r); localStorage.setItem("favs", JSON.stringify(favs)); showFavs(); };
+    div.appendChild(b);
+    document.getElementById("results").appendChild(div);
+  });
+}
+
+function showFavs() {
+  document.getElementById("favs").innerHTML =
+    favs.map(r => "<div class='card'><b>" + r.name + "</b><br>" + r.description + "</div>").join("");
+}
+showFavs();
+</script>
+</body>
+</html>
